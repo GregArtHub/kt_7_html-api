@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Приложение с API (DIO) — красивый интерфейс</title>
+    <!-- Google Fonts и Font Awesome для стиля -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f6f9fc 0%, #e9f1f8 100%);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            color: #1a2639;
+        }
+
+        .card {
+            max-width: 1100px;
+            width: 100%;
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 2.5rem;
+            box-shadow: 0 30px 60px rgba(0, 20, 40, 0.15), 0 10px 25px rgba(0, 15, 30, 0.1), inset 0 1px 2px rgba(255,255,255,0.6);
+            border: 1px solid rgba(255,255,255,0.45);
+            overflow: hidden;
+            padding: 2.2rem 2.5rem 2.8rem 2.5rem;
+            transition: all 0.2s ease;
+        }
+
+        /* шапка */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2.2rem;
+            flex-wrap: wrap;
+        }
+
+        .icon-dio {
+            background: #1e2b4f;
+            color: white;
+            width: 58px;
+            height: 58px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 10px 15px -5px rgba(20, 60, 120, 0.3);
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+
+        .title-section h1 {
+            font-weight: 700;
+            font-size: 2rem;
+            letter-spacing: -0.02em;
+            color: #0a192f;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        .title-section h1 span {
+            background: #2d3f66;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 0.25rem 1rem;
+            border-radius: 40px;
+            letter-spacing: 0.3px;
+            box-shadow: inset 0 -1px 0 rgba(0,0,0,0.2);
+        }
+
+        .sub {
+            color: #2c3f5f;
+            font-size: 1rem;
+            font-weight: 500;
+            margin-top: 0.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sub i {
+            color: #3f5e8c;
+        }
+
+        /* панель управления */
+        .control-panel {
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 3rem;
+            padding: 0.6rem 0.6rem 0.6rem 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2.3rem;
+            border: 1px solid rgba(255,255,255,0.8);
+            backdrop-filter: blur(4px);
+            gap: 0.8rem;
+        }
+
+        .api-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-weight: 600;
+        }
+
+        .api-badge i {
+            font-size: 1.3rem;
+            color: #2b4f8e;
+            background: white;
+            border-radius: 50%;
+            padding: 0.4rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        .api-badge span {
+            background: #0a1a32;
+            color: white;
+            padding: 0.4rem 1.1rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-family: monospace;
+            letter-spacing: 0.3px;
+        }
+
+        .fetch-btn {
+            background: #0b1f3b;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.8rem 2rem;
+            border-radius: 40px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            transition: all 0.2s;
+            box-shadow: 0 8px 18px rgba(10, 40, 80, 0.25);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .fetch-btn:hover {
+            background: #123456;
+            transform: scale(1.02);
+            box-shadow: 0 10px 22px rgba(0, 30, 70, 0.3);
+        }
+
+        .fetch-btn i {
+            font-size: 1rem;
+        }
+
+        .loading-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-weight: 500;
+            color: #1e3a5f;
+            background: rgba(255,255,255,0.6);
+            padding: 0.3rem 1.2rem;
+            border-radius: 40px;
+        }
+
+        .loading-indicator .spinner {
+            width: 1.2rem;
+            height: 1.2rem;
+            border: 3px solid rgba(30, 60, 120, 0.2);
+            border-top-color: #1e3a5f;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* статистика */
+        .stats {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+        .stat-item {
+            background: rgba(255,255,255,0.65);
+            backdrop-filter: blur(4px);
+            border-radius: 2rem;
+            padding: 0.6rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-weight: 500;
+            border: 1px solid white;
+        }
+        .stat-item i {
+            color: #1f3a68;
+        }
+
+        /* таблица / карточки данных */
+        .data-container {
+            background: rgba(255,255,255,0.4);
+            backdrop-filter: blur(4px);
+            border-radius: 2rem;
+            padding: 1.8rem;
+            border: 1px solid rgba(255,255,255,0.9);
+            box-shadow: inset 0 1px 4px rgba(255,255,255,0.8);
+        }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.2rem;
+        }
+
+        .data-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.3rem 1.5rem;
+            box-shadow: 0 10px 20px -8px rgba(0, 25, 45, 0.15);
+            border: 1px solid rgba(230, 240, 255, 0.8);
+            transition: all 0.15s;
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+        }
+
+        .data-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -8px rgba(15, 45, 80, 0.2);
+            border-color: #bcd0f0;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed #cfdef5;
+            padding-bottom: 0.4rem;
+        }
+
+        .card-id {
+            background: #eef3fc;
+            border-radius: 30px;
+            padding: 0.2rem 1rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #1f3a6b;
+            letter-spacing: 0.3px;
+        }
+
+        .card-email {
+            font-size: 0.8rem;
+            color: #2c4b7a;
+            background: #ecf3fd;
+            border-radius: 30px;
+            padding: 0.2rem 0.8rem;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 160px;
+        }
+
+        .card-body h3 {
+            font-weight: 700;
+            font-size: 1.25rem;
+            margin-bottom: 0.25rem;
+            color: #0f1f38;
+        }
+
+        .card-body .username {
+            color: #406e9e;
+            font-weight: 500;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .card-detail {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 0.9rem;
+            color: #1a2f4f;
+            background: #f4f9ff;
+            padding: 0.4rem 0.8rem;
+            border-radius: 30px;
+            width: fit-content;
+        }
+
+        .card-detail i {
+            color: #3a6291;
+            width: 1.1rem;
+        }
+
+        .card-footer {
+            margin-top: 0.2rem;
+            font-size: 0.8rem;
+            color: #4f658d;
+            border-top: 1px solid #e0ebf9;
+            padding-top: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .card-footer .website {
+            font-family: monospace;
+            background: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            border: 1px solid #dae6f5;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #2f4b74;
+            font-weight: 500;
+        }
+        .empty-state i {
+            font-size: 3rem;
+            opacity: 0.6;
+            margin-bottom: 0.8rem;
+        }
+
+        .error-message {
+            background: #ffeed9;
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            color: #9e4b2a;
+            font-weight: 500;
+            border: 1px solid #ffcba4;
+        }
+
+        .footer-note {
+            margin-top: 2rem;
+            text-align: right;
+            font-size: 0.85rem;
+            color: #3f5680;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .footer-note a {
+            color: #0d2e55;
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 1px dotted;
+        }
+    </style>
+</head>
+<body>
+<div class="card" id="app">
+    <!-- шапка -->
+    <div class="header">
+        <div class="icon-dio">
+            <i class="fas fa-bolt"></i>
+        </div>
+        <div class="title-section">
+            <h1>
+                DIO ✦ API
+                <span>flutter / dio</span>
+            </h1>
+            <div class="sub">
+                <i class="fas fa-database"></i>
+                данные с JSONPlaceholder (users)
+                <i class="fas fa-code-branch" style="margin-left: 0.5rem;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- панель с кнопкой и статусом -->
+    <div class="control-panel">
+        <div class="api-badge">
+            <i class="fas fa-cloud-sun"></i>
+            <span>https://jsonplaceholder.typicode.com/users</span>
+        </div>
+        <div style="display: flex; gap: 0.8rem; align-items: center;">
+            <div v-if="loading" class="loading-indicator">
+                <div class="spinner"></div> загрузка...
+            </div>
+            <button class="fetch-btn" @click="fetchUsers" :disabled="loading">
+                <i class="fas fa-sync-alt" :class="{ 'fa-spin': loading }"></i>
+                {{ loading ? 'Получение...' : 'Получить данные' }}
+            </button>
+        </div>
+    </div>
+
+    <!-- мини-статистика -->
+    <div class="stats" v-if="users.length > 0">
+        <div class="stat-item"><i class="fas fa-users"></i> всего: {{ users.length }}</div>
+        <div class="stat-item"><i class="fas fa-envelope"></i> email’ов: {{ users.length }}</div>
+        <div class="stat-item"><i class="fas fa-city"></i> городов: {{ uniqueCities }}</div>
+    </div>
+
+    <!-- основной контейнер с данными -->
+    <div class="data-container">
+        <!-- состояние загрузки (альтернативно, но уже есть индикатор) -->
+        <div v-if="loading && users.length === 0" class="empty-state">
+            <i class="fas fa-circle-notch fa-spin"></i>
+            <p>Запрашиваем данные через DIO (эмуляция)</p>
+        </div>
+
+        <!-- ошибка -->
+        <div v-if="error" class="error-message">
+            <i class="fas fa-exclamation-triangle" style="margin-right: 0.5rem;"></i> {{ error }}
+        </div>
+
+        <!-- пусто (нет данных, не грузили) -->
+        <div v-if="!loading && users.length === 0 && !error" class="empty-state">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <p>Нажмите «Получить данные» для загрузки пользователей<br><span style="font-size: 0.8rem; opacity: 0.7;">(имитация ответа от API через DIO)</span></p>
+        </div>
+
+        <!-- сетка с карточками пользователей -->
+        <div class="data-grid" v-if="users.length > 0">
+            <div v-for="user in users" :key="user.id" class="data-card">
+                <div class="card-header">
+                    <span class="card-id">ID {{ user.id }}</span>
+                    <span class="card-email"><i class="far fa-envelope" style="margin-right: 0.2rem;"></i>{{ user.email }}</span>
+                </div>
+                <div class="card-body">
+                    <h3>{{ user.name }}</h3>
+                    <div class="username">
+                        <i class="fas fa-at"></i> {{ user.username }}
+                    </div>
+                    <div class="card-detail">
+                        <i class="fas fa-map-pin"></i> {{ user.address.city }}, {{ user.address.street }}
+                    </div>
+                    <div class="card-detail" style="margin-top: 0.2rem;">
+                        <i class="fas fa-phone-alt"></i> {{ user.phone }}
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <span><i class="fas fa-globe"></i> {{ user.website }}</span>
+                    <span class="website"><i class="fas fa-briefcase"></i> {{ user.company.name }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- подвал со ссылкой на репозиторий (в задании просят ссылку на репозиторий) -->
+    <div class="footer-note">
+        <span>⚡ приложение использует DIO (эмуляция через fetch + then)</span>
+        <span><i class="fab fa-github"></i> <a href="#" @click.prevent="copyRepoLink">github.com/your-repo/dio-flutter-app</a> <i class="fas fa-copy" style="cursor: pointer; margin-left: 0.3rem;" @click="copyRepoLink" title="скопировать ссылку"></i></span>
+    </div>
+</div>
+
+<!-- Подключаем Vue 3 -->
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script>
+    const { createApp, ref } = Vue;
+
+    const app = createApp({
+        setup() {
+            const users = ref([]);
+            const loading = ref(false);
+            const error = ref(null);
+
+            // уникальные города для статистики
+            const uniqueCities = ref(0);
+
+            // эмуляция DIO-подобного запроса (через fetch с обработкой json)
+            const fetchUsers = () => {
+                loading.value = true;
+                error.value = null;
+
+                // симулируем поведение DIO (асинхронный GET, парсинг JSON)
+                // используем fetch, но обернём в промис как "dio.get"
+                const dioGet = (url) => {
+                    return new Promise((resolve, reject) => {
+                        fetch(url)
+                            .then(response => {
+                                if (!response.ok) {
+                                    reject(new Error(`HTTP error! status: ${response.status}`));
+                                } else {
+                                    response.json().then(data => resolve({ data })).catch(err => reject(err));
+                                }
+                            })
+                            .catch(err => reject(err));
+                    });
+                };
+
+                dioGet('https://jsonplaceholder.typicode.com/users')
+                    .then(response => {
+                        // response.data содержит массив пользователей
+                        users.value = response.data;
+                        // посчитаем уникальные города
+                        const cities = [...new Set(response.data.map(u => u.address.city))];
+                        uniqueCities.value = cities.length;
+                        loading.value = false;
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        error.value = 'Не удалось загрузить данные. Попробуйте ещё раз.';
+                        users.value = [];
+                        uniqueCities.value = 0;
+                        loading.value = false;
+                    });
+            };
+
+            // копирование ссылки на репозиторий (заглушка)
+            const copyRepoLink = () => {
+                navigator.clipboard?.writeText('https://github.com/your-repo/dio-flutter-app');
+                alert('Ссылка на репозиторий скопирована (демо)');
+            };
+
+            return {
+                users,
+                loading,
+                error,
+                uniqueCities,
+                fetchUsers,
+                copyRepoLink
+            };
+        }
+    });
+
+    app.mount('#app');
+</script>
+</body>
+</html>
